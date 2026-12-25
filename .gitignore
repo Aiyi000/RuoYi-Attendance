@@ -1,0 +1,10 @@
+# Baseline ignores (added for ruoyi-attendance work copy; subproject .gitignore files also apply)
+node_modules/
+target/
+dist/
+.flattened-pom.xml
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
