@@ -1,10 +1,14 @@
 package org.dromara.workflow.api;
 
+import org.dromara.workflow.api.domain.BackProcessDTO;
 import org.dromara.workflow.api.domain.CompleteTaskDTO;
+import org.dromara.workflow.api.domain.FlowCancelDTO;
+import org.dromara.workflow.api.domain.FlowTerminationDTO;
 import org.dromara.workflow.api.domain.StartProcessDTO;
 import org.dromara.workflow.api.domain.StartProcessReturnDTO;
 import org.dromara.workflow.api.domain.StartMessageEventDTO;
 import org.dromara.workflow.api.domain.StartTimerEventDTO;
+import org.dromara.workflow.api.domain.TaskOperationDTO;
 import org.dromara.workflow.api.domain.TriggerMessageEventDTO;
 
 import java.util.List;
@@ -143,4 +147,46 @@ public interface WorkflowService {
      * @return 错误事件已被处理时返回 true
      */
     boolean throwTaskErrorEvent(Long taskId, String errorCode, String errorMessage);
+
+    /**
+     * 退回（驳回）任务到指定节点；退回申请人节点时实例状态为 back，可修改后同 businessId 续提交。
+     *
+     * @param backProcess 参数
+     * @return 退回成功返回 {@code true}
+     */
+    boolean backProcess(BackProcessDTO backProcess);
+
+    /**
+     * 任务操作：委派 delegateTask、转办 transferTask、加签 addSignature、减签 reductionSignature。
+     *
+     * @param taskOperation 参数
+     * @param operation     操作类型编码
+     * @return 操作成功返回 {@code true}
+     */
+    boolean taskOperation(TaskOperationDTO taskOperation, String operation);
+
+    /**
+     * 终止任务（终局结束流程，实例状态 termination）。
+     *
+     * @param termination 参数
+     * @return 终止成功返回 {@code true}
+     */
+    boolean terminationTask(FlowTerminationDTO termination);
+
+    /**
+     * 撤销流程（申请人本人或超级管理员，实例状态 cancel；可同 businessId 续提交）。
+     *
+     * @param cancel 参数
+     * @return 撤销成功返回 {@code true}
+     */
+    boolean cancelProcess(FlowCancelDTO cancel);
+
+    /**
+     * 导入流程定义 JSON 并发布（种子定义程序化导入用）。
+     * 同 flowCode 已有已发布定义时幂等跳过，直接返回 {@code true}。
+     *
+     * @param json 流程定义 JSON（DefJson 结构）
+     * @return 导入发布成功或已发布跳过返回 {@code true}
+     */
+    boolean importFlowDefinition(String json);
 }

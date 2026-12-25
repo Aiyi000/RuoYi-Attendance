@@ -1,0 +1,94 @@
+{
+  "version": "1",
+  "category": "1762300000000000101",
+  "flowCode": "att_trip",
+  "flowName": "出差审批",
+  "formPath": "/attendance/approval/index",
+  "nodeList": [
+    {
+      "ext": "[]",
+      "nodeCode": "start",
+      "nodeName": "开始",
+      "nodeType": 0,
+      "skipList": [
+        {
+          "skipType": "PASS",
+          "coordinate": "220,200;310,200",
+          "nowNodeCode": "start",
+          "nextNodeCode": "apply"
+        }
+      ],
+      "nodeRatio": "0",
+      "coordinate": "200,200|200,200",
+      "formCustom": "N"
+    },
+    {
+      "ext": "[{\"code\":\"ButtonPermissionEnum\",\"value\":\"back,termination,file,copy\"}]",
+      "nodeCode": "apply",
+      "nodeName": "申请人",
+      "nodeType": 1,
+      "skipList": [
+        {
+          "skipType": "PASS",
+          "coordinate": "410,200;490,200",
+          "nowNodeCode": "apply",
+          "nextNodeCode": "dept",
+          "skipName": "提交"
+        }
+      ],
+      "nodeRatio": "0",
+      "coordinate": "360,200|360,200",
+      "formCustom": "N",
+      "permissionFlag": "warmFlowInitiator"
+    },
+    {
+      "ext": "[{\"code\":\"ButtonPermissionEnum\",\"value\":\"back,termination,copy,transfer,trust,file\"}]",
+      "nodeCode": "dept",
+      "nodeName": "部门负责人审批",
+      "nodeType": 1,
+      "skipList": [
+        {
+          "skipType": "PASS",
+          "coordinate": "590,200;670,200",
+          "nowNodeCode": "dept",
+          "nextNodeCode": "hr",
+          "skipName": "通过"
+        }
+      ],
+      "nodeRatio": "0",
+      "coordinate": "540,200|540,200",
+      "formCustom": "N",
+      "permissionFlag": "${deptManager}"
+    },
+    {
+      "ext": "[{\"code\":\"ButtonPermissionEnum\",\"value\":\"back,termination,copy,transfer,trust,file\"}]",
+      "nodeCode": "hr",
+      "nodeName": "人事审批",
+      "nodeType": 1,
+      "skipList": [
+        {
+          "skipType": "PASS",
+          "coordinate": "770,200;880,200",
+          "nowNodeCode": "hr",
+          "nextNodeCode": "end",
+          "skipName": "通过"
+        }
+      ],
+      "nodeRatio": "0",
+      "coordinate": "720,200|720,200",
+      "formCustom": "N",
+      "permissionFlag": "role:1761300000000000010"
+    },
+    {
+      "ext": "[]",
+      "nodeCode": "end",
+      "nodeName": "结束",
+      "nodeType": 2,
+      "nodeRatio": "0",
+      "coordinate": "900,200|900,200",
+      "formCustom": "N"
+    }
+  ],
+  "formCustom": "N",
+  "modelValue": "CLASSICS"
+}

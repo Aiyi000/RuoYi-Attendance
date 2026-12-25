@@ -2,25 +2,42 @@ package org.dromara.workflow.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.warm.flow.core.FlowEngine;
+import org.dromara.warm.flow.core.dto.DefJson;
+import org.dromara.warm.flow.core.entity.Definition;
+import org.dromara.warm.flow.core.service.DefService;
+import org.dromara.warm.flow.orm.entity.FlowDefinition;
+import org.dromara.warm.flow.orm.mapper.FlowDefinitionMapper;
 import org.dromara.warm.flow.core.workflow.context.WorkflowContext;
 import org.dromara.warm.flow.orm.entity.FlowInstance;
 import org.dromara.workflow.api.WorkflowService;
+import org.dromara.workflow.api.domain.BackProcessDTO;
 import org.dromara.workflow.api.domain.CompleteTaskDTO;
+import org.dromara.workflow.api.domain.FlowCancelDTO;
+import org.dromara.workflow.api.domain.FlowTerminationDTO;
 import org.dromara.workflow.api.domain.StartMessageEventDTO;
 import org.dromara.workflow.api.domain.StartProcessDTO;
 import org.dromara.workflow.api.domain.StartProcessReturnDTO;
 import org.dromara.workflow.api.domain.StartTimerEventDTO;
+import org.dromara.workflow.api.domain.TaskOperationDTO;
 import org.dromara.workflow.api.domain.TriggerMessageEventDTO;
 import org.dromara.workflow.common.ConditionalOnEnable;
 import org.dromara.workflow.common.enums.MessageTypeEnum;
 import org.dromara.workflow.domain.FlowInstanceBizExt;
+import org.dromara.workflow.domain.bo.BackProcessBo;
 import org.dromara.workflow.domain.bo.CompleteTaskBo;
+import org.dromara.workflow.domain.bo.FlowCancelBo;
+import org.dromara.workflow.domain.bo.FlowTerminationBo;
 import org.dromara.workflow.domain.bo.StartProcessBo;
+import org.dromara.workflow.domain.bo.TaskOperationBo;
+import org.dromara.workflow.service.IFlwDefinitionService;
 import org.dromara.workflow.service.IFlwInstanceService;
 import org.dromara.workflow.service.IFlwTaskService;
 import org.springframework.stereotype.Service;
@@ -42,6 +59,9 @@ public class WorkflowServiceImpl implements WorkflowService {
 
     private final IFlwInstanceService flwInstanceService;
     private final IFlwTaskService flwTaskService;
+    private final IFlwDefinitionService flwDefinitionService;
+    private final DefService defService;
+    private final FlowDefinitionMapper flowDefinitionMapper;
 
     /**
      * 删除流程实例
@@ -254,6 +274,85 @@ public class WorkflowServiceImpl implements WorkflowService {
     @Transactional(rollbackFor = Exception.class)
     public boolean throwTaskErrorEvent(Long taskId, String errorCode, String errorMessage) {
         return FlowEngine.taskService().throwError(taskId, errorCode, errorMessage);
+    }
+
+
+    /**
+     * 退回（驳回）任务到指定节点。
+     *
+     * @param backProcess 参数
+     * @return 退回成功返回 {@code true}
+     */
+    @Override
+    public boolean backProcess(BackProcessDTO backProcess) {
+        return flwTaskService.backProcess(BeanUtil.toBean(backProcess, BackProcessBo.class));
+    }
+
+    /**
+     * 任务操作：委派 delegateTask、转办 transferTask、加签 addSignature、减签 reductionSignature。
+     *
+     * @param taskOperation 参数
+     * @param operation     操作类型编码
+     * @return 操作成功返回 {@code true}
+     */
+    @Override
+    public boolean taskOperation(TaskOperationDTO taskOperation, String operation) {
+        return flwTaskService.taskOperation(BeanUtil.toBean(taskOperation, TaskOperationBo.class), operation);
+    }
+
+    /**
+     * 终止任务（终局结束流程）。
+     *
+     * @param termination 参数
+     * @return 终止成功返回 {@code true}
+     */
+    @Override
+    public boolean terminationTask(FlowTerminationDTO termination) {
+        return flwTaskService.terminationTask(
+            new FlowTerminationBo(termination.taskId(), termination.comment()));
+    }
+
+    /**
+     * 撤销流程（申请人本人或超级管理员）。
+     *
+     * @param cancel 参数
+     * @return 撤销成功返回 {@code true}
+     */
+    @Override
+    public boolean cancelProcess(FlowCancelDTO cancel) {
+        return flwInstanceService.cancelProcessApply(
+            new FlowCancelBo(cancel.businessId(), cancel.message()));
+    }
+
+    /**
+     * 导入流程定义 JSON 并发布；同 flowCode 已发布时幂等跳过。
+     *
+     * @param json 流程定义 JSON（DefJson 结构）
+     * @return 导入发布成功或已发布跳过返回 {@code true}
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean importFlowDefinition(String json) {
+        DefJson defJson = JsonUtils.parseObject(json, DefJson.class);
+        if (defJson == null || StringUtils.isBlank(defJson.getFlowCode())) {
+            throw new ServiceException("流程定义 JSON 缺少 flowCode");
+        }
+        Definition published = defService.getPublishByFlowCode(defJson.getFlowCode());
+        if (published != null) {
+            return true;
+        }
+        defService.importDef(defJson);
+        // importDef 返回值不带定义 id：按 flowCode 查最新一条定义再发布
+        LambdaQueryWrapper<FlowDefinition> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(FlowDefinition::getFlowCode, defJson.getFlowCode());
+        wrapper.orderByDesc(FlowDefinition::getCreateTime);
+        wrapper.orderByDesc(FlowDefinition::getId);
+        wrapper.last("LIMIT 1");
+        FlowDefinition latest = flowDefinitionMapper.selectOne(wrapper);
+        if (latest == null) {
+            throw new ServiceException("流程定义导入后未查到定义：" + defJson.getFlowCode());
+        }
+        return flwDefinitionService.publish(latest.getId());
     }
 
 }

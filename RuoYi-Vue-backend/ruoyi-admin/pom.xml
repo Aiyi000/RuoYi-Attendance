@@ -87,21 +87,18 @@
         </dependency>
 
         <!-- AI业务模块 -->
-        <dependency>
-            <groupId>org.dromara</groupId>
-            <artifactId>ruoyi-ai</artifactId>
-        </dependency>
 
         <!--  demo模块  -->
-        <dependency>
-            <groupId>org.dromara</groupId>
-            <artifactId>ruoyi-demo</artifactId>
-        </dependency>
 
         <!--  工作流模块  -->
         <dependency>
             <groupId>org.dromara</groupId>
             <artifactId>ruoyi-workflow</artifactId>
+        </dependency>
+        <!-- 考勤模块 -->
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>ruoyi-attendance</artifactId>
         </dependency>
 
         <!-- Spring Boot Admin 客户端 -->

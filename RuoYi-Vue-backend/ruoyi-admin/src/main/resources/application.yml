@@ -112,6 +112,9 @@ security:
     - /warm-flow-ui/config
     - /snail-chat/**
     - /api/snail/chat/**
+    # 考勤钉钉免登/扫码公开入口（小程序免登、OAuth2 回调/换 token）
+    - /attendance/dingtalk/login
+    - /attendance/dingtalk/oauth2/**
 
 # MyBatisPlus配置
 # https://baomidou.com/config/
@@ -388,3 +391,29 @@ spring.ai.mcp:
             - -y
             - '@modelcontextprotocol/server-filesystem'
             - D:/data
+
+# 考勤模块配置
+attendance:
+  dingtalk:
+    # 企业内部应用 AppKey/AppSecret（真实值只经环境变量注入，未填时强制演示模式）
+    app-key: ${ATT_DINGTALK_APP_KEY:YOUR_APP_KEY}
+    app-secret: ${ATT_DINGTALK_APP_SECRET:}
+    group-id: ${ATT_DINGTALK_GROUP_ID:YOUR_GROUP_ID}
+    agent-id: ${ATT_DINGTALK_AGENT_ID:}
+    miniapp-id: ${ATT_DINGTALK_MINIAPP_ID:}
+    notify-enabled: ${ATT_DINGTALK_NOTIFY_ENABLED:true}
+    mock-mode: ${ATT_DINGTALK_MOCK_MODE:true}
+    op-userid: ${ATT_DINGTALK_OP_USERID:}
+    webhook-url: ${ATT_DINGTALK_WEBHOOK_URL:}
+    todo:
+      due-hours: 72
+    oauth2:
+      redirect-uri: ${ATT_DINGTALK_OAUTH2_REDIRECT_URI:http://localhost:8080/attendance/dingtalk/oauth2/callback}
+      frontend-base-url: ${ATT_FRONTEND_BASE_URL:http://localhost:5173}
+    vacation:
+      annual-leave-code: ${ATT_DINGTALK_ANNUAL_LEAVE_CODE:YOUR_LEAVE_CODE}
+    sync:
+      enabled: true
+      cron: "0 0 2 * * *"
+      lookback-days: 3
+      pause-ms: 200

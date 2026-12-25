@@ -459,6 +459,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!--  考勤模块  -->
+            <dependency>
+                <groupId>org.dromara</groupId>
+                <artifactId>ruoyi-attendance</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!--  api模块  -->
             <dependency>
                 <groupId>org.dromara</groupId>

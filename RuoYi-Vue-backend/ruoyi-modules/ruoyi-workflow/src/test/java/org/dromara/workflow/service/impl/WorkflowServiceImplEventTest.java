@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 
 class WorkflowServiceImplEventTest {
 
-    private final WorkflowServiceImpl service = new WorkflowServiceImpl(null, null);
+    private final WorkflowServiceImpl service = new WorkflowServiceImpl(null, null, null, null, null);
 
     @Test
     void messageStartPassesPayloadAndHandler() {
