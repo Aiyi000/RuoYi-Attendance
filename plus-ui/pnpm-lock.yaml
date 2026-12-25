@@ -20,6 +20,9 @@ importers:
       '@iconify/vue':
         specifier: ^5.0.4
         version: 5.0.4(vue@3.5.44(typescript@6.0.3))
+      '@lucide/vue':
+        specifier: latest
+        version: 1.96.0(vue@3.5.44(typescript@6.0.3))
       '@noble/ciphers':
         specifier: ^2.4.0
         version: 2.4.0
@@ -265,6 +268,11 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@lucide/vue@1.96.0':
+    resolution: {integrity: sha512-d7vCKQX8XcYbZHMWEn26w2hkc4uWuqKypY7ig8lt7TSixmMhM0itGukE7M7MM00Jq6ImmwsZozTzpAPRy7vjYg==}
+    peerDependencies:
+      vue: '>=3.0.1'
 
   '@noble/ciphers@2.4.0':
     resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
@@ -2517,6 +2525,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@lucide/vue@1.96.0(vue@3.5.44(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.44(typescript@6.0.3)
 
   '@noble/ciphers@2.4.0': {}
 

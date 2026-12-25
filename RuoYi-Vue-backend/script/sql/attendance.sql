@@ -580,7 +580,7 @@ INSERT IGNORE INTO sys_role VALUES (1761300000000000012, '普通员工', 'employ
 -- 目录 order_num=10（排在系统管理/监控/工具/工作流/我的任务之后），子菜单 order_num 沿用源 sort_order（流程定制占的 9 空缺保留）。
 -- ----------------------------
 INSERT IGNORE INTO sys_menu VALUES
-    (1761500000000000001, '考勤管理', 0, 10, 'attendance', '', '', 'N', 'Y', 'M', '0', '0', '', 'calendar', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '考勤管理目录'),
+    (1761500000000000001, '考勤管理', 0, 10, 'attendance', '', '', 'N', 'Y', 'M', '0', '0', '', 'date-range', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '考勤管理目录'),
     (1761500000000000002, '节假日历', 1761500000000000001, 1, 'work-calendar', 'attendance/workCalendar/index', '', 'N', 'Y', 'C', '0', '0', 'attendance:calendar:read', 'date', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '节假日历菜单'),
     (1761500000000000003, '节假日历维护', 1761500000000000002, 1, '', '', '', 'N', 'Y', 'F', '0', '0', 'attendance:calendar:write', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, ''),
     (1761500000000000004, '节假日历删除', 1761500000000000002, 2, '', '', '', 'N', 'Y', 'F', '0', '0', 'attendance:calendar:delete', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, ''),
@@ -656,3 +656,9 @@ INSERT IGNORE INTO sys_dict_data VALUES (1761600000000000111, 2, '审批中', 'P
 INSERT IGNORE INTO sys_dict_data VALUES (1761600000000000112, 3, '已通过', 'APPROVED', 'att_approval_status', '', 'primary', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '已通过');
 INSERT IGNORE INTO sys_dict_data VALUES (1761600000000000113, 4, '已驳回', 'REJECTED', 'att_approval_status', '', 'primary', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '已驳回');
 INSERT IGNORE INTO sys_dict_data VALUES (1761600000000000114, 5, '已取消', 'CANCELLED', 'att_approval_status', '', 'primary', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '已取消');
+
+-- 阶段 C：隐藏已裁剪模块的菜单（ruoyi-ai/ruoyi-demo 已从 ruoyi-admin 依赖移除，点开会 404；幂等 UPDATE）
+-- 测试菜单目录 / AI会话 / AI控制台
+UPDATE sys_menu SET visible = '1' WHERE menu_id IN (1761400000000000005, 1761400000000000008, 1761400000000000121);
+-- 阶段 C：考勤目录图标 calendar 在 plus-ui 图标集不存在，改 date-range（存量库靠此 UPDATE 修正）
+UPDATE sys_menu SET icon = 'date-range' WHERE menu_id = 1761500000000000001 AND icon = 'calendar';

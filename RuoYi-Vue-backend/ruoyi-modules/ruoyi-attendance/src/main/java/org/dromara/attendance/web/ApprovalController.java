@@ -45,6 +45,14 @@ public class ApprovalController {
         return R.ok(service.list(scope, page, size, month));
     }
 
+
+    /** 自选审批人节点（WarmFlow 版无自选节点配置，恒返回空，前端据此不渲染选人）。 */
+    @SaCheckPermission("attendance:approval:read")
+    @GetMapping("/self-select-nodes")
+    public R<Map<String, String>> selfSelectNodes(@RequestParam(value = "flowCode", required = false) String flowCode) {
+        return R.ok(Map.of());
+    }
+
     /** 详情：申请单 + WarmFlow 历史任务时间线。 */
     @SaCheckPermission("attendance:approval:read")
     @GetMapping("/{id}")

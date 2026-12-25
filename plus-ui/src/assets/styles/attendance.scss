@@ -1,0 +1,104 @@
+// 考勤页面样式 token 与 bf-* 类（自 BootFather 版迁入）
+:root {
+  --bf-bg-canvas: #f8fafc;
+  --bf-bg-surface: #ffffff;
+  --bf-surface: #ffffff;
+  --bf-bg-subtle: #f1f5f9;
+  --bf-border-subtle: #e2e8f0;
+  --bf-text-primary: #0f172a;
+  --bf-text-secondary: #475569;
+  --bf-text-muted: #94a3b8;
+  --bf-accent: #2563eb;
+  --bf-accent-soft: rgba(37, 99, 235, 0.08);
+  --bf-radius-card: 14px;
+}
+
+html.dark {
+  --bf-bg-canvas: #090d16;
+  --bf-bg-surface: #111827;
+  --bf-surface: #0f172a;
+  --bf-bg-subtle: #1e293b;
+  --bf-border-subtle: #1f2937;
+  --bf-text-primary: #f8fafc;
+  --bf-text-secondary: #cbd5e1;
+  --bf-text-muted: #64748b;
+  --bf-accent: #3b82f6;
+  --bf-accent-soft: rgba(59, 130, 246, 0.14);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bf-bg-canvas);
+  color: var(--bf-text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bf-card {
+  background: var(--bf-bg-surface);
+  border: 1px solid var(--bf-border-subtle);
+  border-radius: var(--bf-radius-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bf-card:hover {
+  border-color: color-mix(in srgb, var(--bf-accent) 28%, var(--bf-border-subtle));
+}
+
+.bf-card-interactive {
+  cursor: pointer;
+}
+
+.bf-card-interactive:hover {
+  border-color: color-mix(in srgb, var(--bf-accent) 42%, var(--bf-border-subtle));
+  box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.14);
+  transform: translateY(-1px);
+}
+
+html.dark .bf-card-interactive:hover {
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.bf-mono-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  background: var(--bf-bg-subtle);
+  color: var(--bf-text-secondary);
+  border: 1px solid var(--bf-border-subtle);
+}
+
+.bf-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Element Plus minimalist table & dialog alignment */
+.el-table {
+}
+
+/* 防止水平滚动时 fixed-right/left 列透明透底叠字（含条纹行与 hover 行） */
+.el-table td.el-table-fixed-column--right,
+.el-table td.el-table-fixed-column--left {
+  background-color: var(--bf-bg-surface) !important;
+  z-index: 3;
+}
+

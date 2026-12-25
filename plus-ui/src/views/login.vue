@@ -95,6 +95,9 @@
             <el-button circle :title="$t('login.social.github')" @click="doSocialLogin('github')">
               <svg-icon icon-class="github" />
             </el-button>
+            <el-button circle title="钉钉扫码登录" @click="doDingTalkLogin">
+              <span style="font-size: 12px; font-weight: 600">钉</span>
+            </el-button>
           </div>
         </div>
 
@@ -121,6 +124,8 @@ import { authRouterUrl } from '@/api/system/social/auth';
 import { LoginData } from '@/api/types';
 import { HttpStatus } from '@/enums/RespEnum';
 import { useUserStore } from '@/store/modules/user';
+import request from '@/utils/request';
+import { setToken } from '@/utils/auth';
 
 const title = import.meta.env.VITE_APP_TITLE;
 const currentYear = new Date().getFullYear();
@@ -242,9 +247,39 @@ const doSocialLogin = (type: string) => {
   });
 };
 
+// 考勤钉钉扫码：authorize-url 跳钉钉，回调 /login?oauth_code= 一次性码换 token（token 不进 URL）
+const doDingTalkLogin = () => {
+  request({ url: '/attendance/dingtalk/oauth2/authorize-url', method: 'get', headers: { isToken: false } }).then((res: any) => {
+    const url = res?.data?.url ?? res?.data?.authorizeUrl;
+    if (res?.data?.state) sessionStorage.setItem('att_dingtalk_state', res.data.state);
+    if (url) window.location.href = url;
+    else ElMessage.error('钉钉扫码地址获取失败');
+  });
+};
+
+const handleDingTalkCallback = async () => {
+  const code = new URLSearchParams(window.location.search).get('oauth_code');
+  if (!code) return;
+  try {
+    const res: any = await request({
+      url: '/attendance/dingtalk/oauth2/token',
+      method: 'post',
+      data: { code },
+      headers: { isToken: false }
+    });
+    const token = res?.data?.token ?? res?.data?.access_token;
+    if (!token) throw new Error('no token');
+    setToken(token);
+    await router.push(redirect.value || '/');
+  } catch {
+    ElMessage.error('钉钉扫码登录失败，请重试');
+  }
+};
+
 onMounted(() => {
   getCode();
   getLoginData();
+  handleDingTalkCallback();
 });
 </script>
 
